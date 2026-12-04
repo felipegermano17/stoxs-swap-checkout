@@ -1,0 +1,20 @@
+{
+  "name": "stoxs-swap-checkout",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "market:check": "node scripts/check-market.mjs",
+    "pool:check": "node scripts/check-devnet-pool.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@raydium-io/raydium-sdk-v2": "0.2.64-alpha",
+    "@solana/pay": "0.2.6",
+    "@solana/spl-token": "0.4.15",
+    "@solana/web3.js": "1.98.4",
+    "bn.js": "5.2.2"
+  }
+}
