@@ -18,6 +18,10 @@ The Raydium CPMM quote uses the verified DevNet pool and the original order's US
 
 A QA buyer chose SOL in the live STOXS Test checkout and signed the Solana Pay transaction. It swapped SOL and paid the original order for 100 test USDC. The checkout showed the completed purchase after reload, and the DevNet ledger confirmed a credit of 95 STOXS. [STOXS Test](https://test.stoxs.club/market), [swap and payment](https://explorer.solana.com/tx/1qTecF8mX4Ba7uDrpeTJF1cKAL2JF5tp2SJnT6nxQkwiVPc1ep4sqn1hazSjMkhBZdk8NaP4nqMG841ZifwF3Yk?cluster=devnet), [STOXS credit](https://explorer.solana.com/tx/3EC2trVekZSVPuwE7rjkAykLfECY2ewxiQJH86Jpm2vvCWHZ9TW4kgmMNziUHarpggTwocgWsb7V1rGj3p2fdjts?cluster=devnet).
 
+![SOL selected on the STOXS purchase screen](docs/sol-payment-selector.png)
+
+![Completed Test order showing 95 STOXS received and 100 test USDC settled](docs/sol-order-confirmed.png)
+
 ## Reproduce the module
 
 ```sh
