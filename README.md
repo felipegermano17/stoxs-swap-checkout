@@ -11,7 +11,7 @@ Pay for a STOXS purchase with SOL through the existing checkout. CoinGecko power
 3. Enter the purchase amount in USDC. The SOL payment view shows the CoinGecko equivalent and the most the swap can debit. Review the DevNet network and sign with a DevNet wallet.
 4. Solana settles the swap and exact USDC transfer in one transaction. STOXS credits the purchase after observing the finalized payment.
 
-![The new searchable token selector on the STOXS purchase form, rendered locally with example data](docs/token-picker-demo.png)
+![The CoinGecko token selector on the live STOXS Test checkout](docs/token-picker-demo.png)
 
 ## CoinGecko catalogue and price check
 
@@ -34,10 +34,8 @@ The builder checks the DevNet genesis hash, Raydium program, the pool mints, the
 
 The builder partially signs for the temporary account, simulates the transaction and returns it through Solana Pay. The buyer signs and submits it. The cap covers swap input and the pool fee included in the quote. Network fees and rent for a newly created USDC token account are separate. The flow uses test assets.
 
-## Previous live DevNet proof
+## Live DevNet proof
 
-In the first Test release, a QA buyer selected SOL on the purchase screen. The transaction paid 100 test USDC after the swap, and the order showed 95 STOXS after reload. The receipts and screenshots below are from that release, before the searchable catalogue and CoinGecko price ceiling introduced here. [STOXS Test](https://test.stoxs.club/market), [swap and payment](https://explorer.solana.com/tx/1qTecF8mX4Ba7uDrpeTJF1cKAL2JF5tp2SJnT6nxQkwiVPc1ep4sqn1hazSjMkhBZdk8NaP4nqMG841ZifwF3Yk?cluster=devnet), [STOXS credit](https://explorer.solana.com/tx/3EC2trVekZSVPuwE7rjkAykLfECY2ewxiQJH86Jpm2vvCWHZ9TW4kgmMNziUHarpggTwocgWsb7V1rGj3p2fdjts?cluster=devnet).
+A QA buyer searched the CoinGecko catalogue on the Test checkout, chose SOL and signed the swap. The finalized transaction paid 100 test USDC into the order. STOXS credited 95 STOXS, which remained visible after reloading the purchase page. [Swap and payment](https://explorer.solana.com/tx/R5y6Uj28mLUd12b7W61Ywu3vvu58E7RfLQkLjVK7zL8FUXxULibwv79GNuSvXbDnMhcEKyHYXLtknXSvJpXhDvQ?cluster=devnet) ? [STOXS credit](https://explorer.solana.com/tx/wSjc19ZoackarnKCk5gF69JNnNgz5eZNS7opj4XeaZ9KXattEqYtTjCg3JJWbeExYYb8SqYLxA1AbkhHVjAtuNr?cluster=devnet).
 
-![SOL selected in the first version of the Test checkout](docs/sol-payment-selector.png)
-
-![Completed Test order with 95 STOXS credited and 100 test USDC paid](docs/sol-order-confirmed.png)
+![Test order after reload, showing 100 test USDC received and 95 STOXS credited](docs/sol-order-confirmed.png)
