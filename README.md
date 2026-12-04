@@ -6,13 +6,17 @@ This repository contains the Long Tail module developed from December 4, 2026. T
 
 ## How CoinGecko API is used
 
-The server checks a reference SOL/USDC pool by mint, using liquidity and 24-hour volume to decide whether to offer the swap. A missing, invalid, or inactive market disables the SOL option. The checkout displays the COINGECKO source and the maximum buyer input before opening the wallet.
+The server checks a reference SOL/USDC pool by mint. The SOL quote requires enough liquidity and trades in the last 24 hours. If the reference market fails those checks, the checkout shows the reason and withholds the wallet link. A valid quote shows the CoinGecko source, observation time, and maximum SOL input.
 
 The quote uses DevNet reserves. The reference market comes from Solana mainnet. [Data by Coingecko API](https://www.coingecko.com/en/api).
 
 ## How Solana is used
 
 The Raydium CPMM quote uses the verified DevNet pool and the original order's USDC mint. One transaction wraps SOL temporarily, requests the exact USDC output under a maximum input, pays the original destination with the original memo and reference, and closes the temporary wrapped SOL account. The builder simulates the transaction before returning it for the buyer's signature. The STOXS order settles after observing the finalized payment.
+
+## DevNet proof
+
+A QA wallet used this module to swap SOL and pay an existing STOXS Test order for 100 USDC. The sale subsequently credited 95 STOXS. This run exercised the module with an existing Test order. [Swap and payment](https://explorer.solana.com/tx/4oudVNncyFXaymgJ41RoXKLRV6vzXRZ4QsY1A48pRVScrh2cYo14hGArWNacjmjwyfHYxSVGdn4CBGavyqmxEWm5?cluster=devnet), [STOXS credit](https://explorer.solana.com/tx/2NBu233JnYMF38eaSkZQr53nU1i3jDm6ddPeWacAeunQ5tKTiVTLKJRuVR4uFJeBwFkEPMr5SpAxf8mUfhRUUTVX?cluster=devnet).
 
 ## Reproduce the module
 
