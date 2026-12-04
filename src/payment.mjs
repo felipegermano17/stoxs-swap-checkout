@@ -9,6 +9,7 @@ import {
 } from '@solana/spl-token';
 import { Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction, VersionedTransaction } from '@solana/web3.js';
 import { getMarketDecision, solMint } from './market.mjs';
+import { applyReferenceLimit } from './reference-limit.mjs';
 
 const devnetGenesis = 'EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG';
 export const cpmmProgram = DEVNET_PROGRAM_ID.CREATE_CPMM_POOL_PROGRAM;
@@ -87,7 +88,8 @@ export async function inspectPaymentQuote({ connection, poolId, usdcMint, paymen
   if (await connection.getGenesisHash() !== devnetGenesis) throw new Error('wrong_execution_network');
   const raydium = await Raydium.load({ connection, cluster: 'devnet', disableLoadToken: true });
   const pool = await raydium.cpmm.getRpcPoolInfo(poolId.toBase58(), true);
-  return { pool, quote: quoteExactPayment(pool, usdcMint, paymentUnits), market: market.evidence };
+  const quote = quoteExactPayment(pool, usdcMint, paymentUnits);
+  return { pool, quote: applyReferenceLimit(quote, paymentUnits, market.evidence.usdcPerSol), market: market.evidence };
 }
 
 // The trusted STOXS checkout adapter supplies the canonical order. This builder never broadcasts.

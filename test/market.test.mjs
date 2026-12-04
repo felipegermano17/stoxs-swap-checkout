@@ -5,7 +5,7 @@ import { getMarketDecision, solMint } from '../src/market.mjs';
 const poolId = 'Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE';
 const pool = {
   id: `solana_${poolId}`,
-  attributes: { reserve_in_usd: '10000', volume_usd: { h24: '2500' } },
+  attributes: { base_token_price_quote_token: '125', reserve_in_usd: '10000', volume_usd: { h24: '2500' } },
   relationships: {
     base_token: { data: { id: 'solana_So11111111111111111111111111111111111111112' } },
     quote_token: { data: { id: 'solana_EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v' } },
@@ -28,6 +28,7 @@ test('identified SOL/USDC market meets the eligibility floor', async () => {
   assert.equal(decision.evidence.attribution, 'Data by Coingecko API');
   assert.equal(decision.evidence.liquidityUsd, 10_000);
   assert.equal(decision.evidence.volume24hUsd, 2500);
+  assert.equal(decision.evidence.usdcPerSol, '125');
   assert.match(decision.evidence.observedAt, /^\d{4}-\d{2}-\d{2}T/);
 });
 

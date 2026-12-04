@@ -1,34 +1,57 @@
 # STOXS Swap Checkout
 
-STOXS Swap Checkout adds SOL as a payment option to the existing STOXS purchase screen. The order specifies an exact amount of USDC. The test transaction swaps SOL for that amount, pays the original order, and returns unused SOL to the buyer in the same Solana transaction.
+Pay for a STOXS purchase with SOL through the existing checkout. CoinGecko powers token discovery and determines the maximum acceptable swap price. Raydium executes the swap on Solana DevNet. The STOXS order receives the exact amount of test USDC and settles through the existing purchase flow.
 
-This repository contains the Long Tail module developed from December 4, 2026. The STOXS purchase screen and the underlying sale already existed. The module runs on Node 24 and the payment builder targets Solana DevNet.
+This is the public Long Tail hackathon module. Work on it began December 4, 2026. The STOXS purchase screen and sale already existed.
 
-## How CoinGecko API is used
+## Buyer journey
 
-The server checks a reference SOL/USDC pool by mint. The SOL quote requires enough liquidity and trades in the last 24 hours. If the reference market fails those checks, the checkout shows the reason and withholds the wallet link. A valid quote shows the CoinGecko source, observation time, and maximum SOL input.
+1. In the Test checkout, open the token selector and search by name, symbol, or exact Solana mint. The selector uses CoinGecko’s full active coin listing, including tokens from other networks.
+2. Choose **SOL** to swap or **USDC** to pay directly. These two tokens have a DevNet payment route. Other results show their availability for discovery.
+3. Enter the purchase amount in USDC. The SOL payment view shows the CoinGecko equivalent and the most the swap can debit. Review the DevNet network and sign with a DevNet wallet.
+4. Solana settles the swap and exact USDC transfer in one transaction. STOXS credits the purchase after observing the finalized payment.
 
-The quote uses DevNet reserves. The reference market comes from Solana mainnet. [Data by Coingecko API](https://www.coingecko.com/en/api).
+The temporary Test variant hides Pix and automatically admits eligible authenticated buyers during the hackathon. Explicit revocations and blocked accounts retain their purchase restrictions. Temporary admission creates no durable approval. The variant is designed to stop issuing new SOL quotes and temporary admissions at **00:00 UTC on December 16, 2026**. Deployment and restoration are handled in the private application.
 
-## How Solana is used
+## CoinGecko catalogue and price check
 
-The Raydium CPMM quote uses the verified DevNet pool and the original order's USDC mint. One transaction wraps SOL temporarily, requests the exact USDC output under a maximum input, pays the original destination with the original memo and reference, and closes the temporary wrapped SOL account. The builder simulates the transaction before returning it for the buyer's signature. The STOXS order settles after observing the finalized payment.
+The server fetches [Coins List](https://docs.coingecko.com/reference/coins-list) with `include_platform=true`, caches the result in memory for five minutes, and serves pages of 24. The canonical CoinGecko IDs `solana` and `usd-coin` identify the payment routes. Ticker collisions and arbitrary addresses cannot enable payments.
 
-## DevNet proof
+[Pool by Address](https://docs.coingecko.com/reference/pool-address) provides the reference price in USDC per SOL. The module verifies the known Solana Mainnet pool and the two mint addresses, then requires at least USD 10,000 in liquidity and positive 24-hour volume. A missing or invalid quote closes the SOL route. Only the server reads the API key. [Data by Coingecko API](https://www.coingecko.com/en/api).
 
-A QA buyer chose SOL in the live STOXS Test checkout and signed the Solana Pay transaction. It swapped SOL and paid the original order for 100 test USDC. The checkout showed the completed purchase after reload, and the DevNet ledger confirmed a credit of 95 STOXS. [STOXS Test](https://test.stoxs.club/market), [swap and payment](https://explorer.solana.com/tx/1qTecF8mX4Ba7uDrpeTJF1cKAL2JF5tp2SJnT6nxQkwiVPc1ep4sqn1hazSjMkhBZdk8NaP4nqMG841ZifwF3Yk?cluster=devnet), [STOXS credit](https://explorer.solana.com/tx/3EC2trVekZSVPuwE7rjkAykLfECY2ewxiQJH86Jpm2vvCWHZ9TW4kgmMNziUHarpggTwocgWsb7V1rGj3p2fdjts?cluster=devnet).
+Conversion uses integer arithmetic in six-decimal USDC and rounds the result to a whole lamport. For an illustrative 100 USDC order at 125 USDC per SOL, the equivalent is 0.8 SOL and the CoinGecko ceiling is 0.808 SOL. The permitted input is the smaller of the CoinGecko equivalent plus 1% and the exact-output DevNet quote plus 1% execution allowance.
 
-![SOL selected on the STOXS purchase screen](docs/sol-payment-selector.png)
+The quote is refused if the DevNet input itself exceeds the CoinGecko ceiling. The wallet request fetches both sources again and can lower the original signed cap. An expired request needs a new quote. The DevNet pool was seeded for the demonstration and can have an exchange ratio materially different from the Mainnet reference.
 
-![Completed Test order showing 95 STOXS received and 100 test USDC settled](docs/sol-order-confirmed.png)
+## Solana transaction and costs
 
-## Reproduce the module
+The builder checks the DevNet genesis hash, Raydium program, the pool mints, the liquidity, and the price-impact bound. It uses a single transaction to:
+
+1. Open a temporary wrapped SOL account and ensure the buyer’s test USDC token account exists.
+2. Swap exactly the amount of USDC required by the order under the capped SOL input.
+3. Pay the original destination with the order’s memo and unique reference.
+4. Close the temporary wrapped SOL account, returning unused funds and its rent.
+
+The builder partially signs for the temporary account, simulates the transaction and returns it through Solana Pay. The buyer signs and submits it. The cap covers swap input and the pool fee included in the quote. Network fees and rent for a newly created USDC token account are separate. The flow uses test assets.
+
+## Previous live DevNet proof
+
+In the first Test release, a QA buyer selected SOL on the purchase screen. The transaction paid 100 test USDC after the swap, and the order showed 95 STOXS after reload. The receipts and screenshots below are from that release, before the searchable catalogue and CoinGecko price ceiling introduced here. [STOXS Test](https://test.stoxs.club/market), [swap and payment](https://explorer.solana.com/tx/1qTecF8mX4Ba7uDrpeTJF1cKAL2JF5tp2SJnT6nxQkwiVPc1ep4sqn1hazSjMkhBZdk8NaP4nqMG841ZifwF3Yk?cluster=devnet), [STOXS credit](https://explorer.solana.com/tx/3EC2trVekZSVPuwE7rjkAykLfECY2ewxiQJH86Jpm2vvCWHZ9TW4kgmMNziUHarpggTwocgWsb7V1rGj3p2fdjts?cluster=devnet).
+
+![SOL selected in the first version of the Test checkout](docs/sol-payment-selector.png)
+
+![Completed Test order with 95 STOXS credited and 100 test USDC paid](docs/sol-order-confirmed.png)
+
+## Run the public module
+
+Use Node 24. Copy `.env.example` to `.env` and set your own CoinGecko Pro or Analyst key for authenticated checks.
 
 ```sh
 npm ci --ignore-scripts
 npm test
 npm run pool:check
 node --env-file=.env scripts/check-market.mjs
+node --env-file=.env scripts/search-catalogue.mjs "solana" 1
 ```
 
-Copy `.env.example` to `.env` and add your CoinGecko Pro or Analyst API key to run the official market check. The pool check is read-only and uses the public DevNet RPC. The transaction tests use controlled fixtures. A live STOXS purchase uses an authorized Test order and a Test wallet.
+The tests use controlled market and transaction fixtures. The pool command reads public DevNet accounts. A live purchase uses the Test application, an authenticated order and a DevNet wallet.

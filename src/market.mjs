@@ -45,6 +45,7 @@ export async function getMarketDecision({ mint, apiKey, provider = 'coingecko', 
 
   const liquidityUsd = usd(pool?.attributes?.reserve_in_usd);
   const volume24hUsd = usd(pool?.attributes?.volume_usd?.h24);
+  const usdcPerSol = pool?.attributes?.base_token_price_quote_token;
   if (pool?.id !== `solana_${solUsdcPool}` ||
       pool.relationships?.base_token?.data?.id !== `solana_${solMint}` ||
       pool.relationships?.quote_token?.data?.id !== `solana_${usdcMint}` ||
@@ -57,6 +58,7 @@ export async function getMarketDecision({ mint, apiKey, provider = 'coingecko', 
     pool: solUsdcPool,
     liquidityUsd,
     volume24hUsd,
+    usdcPerSol,
     observedAt: new Date().toISOString(),
     attribution: source.label,
   };
@@ -65,6 +67,9 @@ export async function getMarketDecision({ mint, apiKey, provider = 'coingecko', 
   }
   if (volume24hUsd === 0) {
     return { status: 'ineligible', reason: 'market_no_volume_24h', evidence };
+  }
+  if (typeof usdcPerSol !== 'string' || !/^\d{1,12}(?:\.\d{1,18})?$/.test(usdcPerSol) || !/[1-9]/.test(usdcPerSol)) {
+    return { status: 'unavailable', reason: 'market_reference_price_invalid' };
   }
   return { status: 'eligible', evidence };
 }
