@@ -2,7 +2,6 @@
 
 Pay for a STOXS purchase with SOL through the existing checkout. CoinGecko powers token discovery and determines the maximum acceptable swap price. Raydium executes the swap on Solana DevNet. The STOXS order receives the exact amount of test USDC and settles through the existing purchase flow.
 
-This is the public Long Tail hackathon module. Work on it began December 4, 2026. The STOXS purchase screen and sale already existed.
 
 ## Buyer journey
 
