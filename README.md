@@ -11,8 +11,6 @@ This is the public Long Tail hackathon module. Work on it began December 4, 2026
 3. Enter the purchase amount in USDC. The SOL payment view shows the CoinGecko equivalent and the most the swap can debit. Review the DevNet network and sign with a DevNet wallet.
 4. Solana settles the swap and exact USDC transfer in one transaction. STOXS credits the purchase after observing the finalized payment.
 
-The temporary Test variant hides Pix and automatically admits eligible authenticated buyers during the hackathon. Explicit revocations and blocked accounts retain their purchase restrictions. Temporary admission creates no durable approval. The variant is designed to stop issuing new SOL quotes and temporary admissions at **00:00 UTC on December 16, 2026**. Deployment and restoration are handled in the private application.
-
 ![The new searchable token selector on the STOXS purchase form, rendered locally with example data](docs/token-picker-demo.png)
 
 ## CoinGecko catalogue and price check
