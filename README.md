@@ -13,6 +13,8 @@ This is the public Long Tail hackathon module. Work on it began December 4, 2026
 
 The temporary Test variant hides Pix and automatically admits eligible authenticated buyers during the hackathon. Explicit revocations and blocked accounts retain their purchase restrictions. Temporary admission creates no durable approval. The variant is designed to stop issuing new SOL quotes and temporary admissions at **00:00 UTC on December 16, 2026**. Deployment and restoration are handled in the private application.
 
+![The new searchable token selector on the STOXS purchase form, rendered locally with example data](docs/token-picker-demo.png)
+
 ## CoinGecko catalogue and price check
 
 The server fetches [Coins List](https://docs.coingecko.com/reference/coins-list) with `include_platform=true`, caches the result in memory for five minutes, and serves pages of 24. The canonical CoinGecko IDs `solana` and `usd-coin` identify the payment routes. Ticker collisions and arbitrary addresses cannot enable payments.
