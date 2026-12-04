@@ -2,6 +2,7 @@
 
 Pay for a STOXS purchase with SOL through the existing checkout. CoinGecko powers token discovery and determines the maximum acceptable swap price. Raydium executes the swap on Solana DevNet. The STOXS order receives the exact amount of test USDC and settles through the existing purchase flow.
 
+[Open the STOXS Test checkout](https://test.stoxs.club/market)
 
 ## Buyer journey
 
@@ -40,17 +41,3 @@ In the first Test release, a QA buyer selected SOL on the purchase screen. The t
 ![SOL selected in the first version of the Test checkout](docs/sol-payment-selector.png)
 
 ![Completed Test order with 95 STOXS credited and 100 test USDC paid](docs/sol-order-confirmed.png)
-
-## Run the public module
-
-Use Node 24. Copy `.env.example` to `.env` and set your own CoinGecko Pro or Analyst key for authenticated checks.
-
-```sh
-npm ci --ignore-scripts
-npm test
-npm run pool:check
-node --env-file=.env scripts/check-market.mjs
-node --env-file=.env scripts/search-catalogue.mjs "solana" 1
-```
-
-The tests use controlled market and transaction fixtures. The pool command reads public DevNet accounts. A live purchase uses the Test application, an authenticated order and a DevNet wallet.
