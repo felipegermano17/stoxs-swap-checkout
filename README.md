@@ -16,7 +16,7 @@ The Raydium CPMM quote uses the verified DevNet pool and the original order's US
 
 ## DevNet proof
 
-A QA wallet used this module to swap SOL and pay an existing STOXS Test order for 100 USDC. The sale subsequently credited 95 STOXS. This run exercised the module with an existing Test order. [Swap and payment](https://explorer.solana.com/tx/4oudVNncyFXaymgJ41RoXKLRV6vzXRZ4QsY1A48pRVScrh2cYo14hGArWNacjmjwyfHYxSVGdn4CBGavyqmxEWm5?cluster=devnet), [STOXS credit](https://explorer.solana.com/tx/2NBu233JnYMF38eaSkZQr53nU1i3jDm6ddPeWacAeunQ5tKTiVTLKJRuVR4uFJeBwFkEPMr5SpAxf8mUfhRUUTVX?cluster=devnet).
+A QA buyer chose SOL in the live STOXS Test checkout and signed the Solana Pay transaction. It swapped SOL and paid the original order for 100 test USDC. The checkout showed the completed purchase after reload, and the DevNet ledger confirmed a credit of 95 STOXS. [STOXS Test](https://test.stoxs.club/market), [swap and payment](https://explorer.solana.com/tx/1qTecF8mX4Ba7uDrpeTJF1cKAL2JF5tp2SJnT6nxQkwiVPc1ep4sqn1hazSjMkhBZdk8NaP4nqMG841ZifwF3Yk?cluster=devnet), [STOXS credit](https://explorer.solana.com/tx/3EC2trVekZSVPuwE7rjkAykLfECY2ewxiQJH86Jpm2vvCWHZ9TW4kgmMNziUHarpggTwocgWsb7V1rGj3p2fdjts?cluster=devnet).
 
 ## Reproduce the module
 
