@@ -23,6 +23,8 @@ test('the complete active catalogue is paged, searchable and binds payment by pr
     { id: 'usd-coin', symbol: 'usdc', name: 'USDC', platforms: {} },
     { id: 'duplicate-symbol', symbol: 'sol', name: 'Unaffiliated Sol', platforms: { ethereum: '0x123' } },
     { id: 'bonk', symbol: 'bonk', name: 'Bonk', platforms: { solana: mint } },
+    { id: 'bitcoin', symbol: 'btc', name: 'Bitcoin' },
+    { id: 'jupiter-exchange-solana', symbol: 'jup', name: 'Jupiter' },
     ...Array.from({ length: 29 }, (_, i) => ({ id: `example-${i}`, symbol: `e${i}`, name: `Example ${i}` })),
   ];
   const lookup = (query, page = 1) => searchCoinGeckoCatalogue({ apiKey: 'fixture', query, page,
@@ -32,15 +34,19 @@ test('the complete active catalogue is paged, searchable and binds payment by pr
       return Response.json(catalogue);
     },
   });
-  const first = await lookup('');
-  const second = await lookup('', 2);
-  assert.equal(first.total, catalogue.length);
+  const featured = await lookup('  ');
+  assert.deepEqual(featured.items.map(coin => coin.id), ['bitcoin', 'jupiter-exchange-solana']);
+  assert.equal(featured.total, 2);
+  assert.equal(featured.more, false);
+  const first = await lookup('example');
+  const second = await lookup('example', 2);
+  assert.equal(first.total, 29);
   assert.equal(first.items.length, 24);
   assert.equal(first.more, true);
   assert.equal(second.more, false);
-  assert.equal(new Set([...first.items, ...second.items].map(coin => coin.id)).size, catalogue.length);
-  assert.equal(first.items[0].id, 'solana');
-  assert.deepEqual((await lookup('SOL')).items.map(coin => coin.paymentMethod), ['sol', null]);
+  assert.equal(new Set([...first.items, ...second.items].map(coin => coin.id)).size, 29);
+  assert.deepEqual((await lookup('SOL')).items.map(coin => [coin.id, coin.paymentMethod]),
+    [['solana', 'sol'], ['jupiter-exchange-solana', null], ['duplicate-symbol', null]]);
   assert.equal((await lookup(mint)).items[0].id, 'bonk');
   assert.equal((await lookup(mint.toLowerCase())).total, 0);
   assert.equal((await lookup('no-result')).total, 0);

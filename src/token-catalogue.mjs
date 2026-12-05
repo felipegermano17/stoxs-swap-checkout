@@ -2,8 +2,11 @@ const catalogueUrl = 'https://pro-api.coingecko.com/api/v3/coins/list?include_pl
 const pageSize = 24;
 const ttlMs = 300_000;
 const logoTtlMs = 6 * 60 * 60 * 1_000;
-const browsePriority = new Map(['solana', 'usd-coin', 'bitcoin', 'ethereum', 'tether', 'bonk', 'jupiter-exchange-solana']
-  .map((id, index) => [id, index]));
+const featuredIds = [
+  'bitcoin', 'ethereum', 'tether', 'chainlink', 'jupiter-exchange-solana', 'jito-governance-token',
+  'paypal-usd', 'dai', 'avalanche-2', 'binancecoin', 'ripple', 'cardano',
+];
+const browsePriority = new Map(['solana', 'usd-coin', ...featuredIds].map((id, index) => [id, index]));
 const solanaAddress = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 let cached;
 const logos = new Map();
@@ -66,9 +69,11 @@ export async function searchCoinGeckoCatalogue({ apiKey, query, page, includeLog
 function selectPage(coins, query, page) {
   const term = query.trim().toLowerCase();
   const exactAddress = solanaAddress.test(query.trim());
-  const matches = !term ? coins : coins.filter(coin => exactAddress
-    ? coin.solanaMint === query.trim()
-    : [coin.id, coin.name, coin.symbol].some(value => value.toLowerCase().includes(term)));
+  const matches = coins.filter(coin => {
+    if (!term) return !coin.paymentMethod && browsePriority.has(coin.id);
+    if (exactAddress) return coin.solanaMint === query.trim();
+    return [coin.id, coin.name, coin.symbol].some(value => value.toLowerCase().includes(term));
+  });
   const start = (page - 1) * pageSize;
   return { items: matches.slice(start, start + pageSize), total: matches.length, more: start + pageSize < matches.length };
 }
