@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import BN from 'bn.js';
 import { decodeTransferCheckedInstruction, getAssociatedTokenAddressSync, NATIVE_MINT, TOKEN_PROGRAM_ID } from '@solana/spl-token';
 import { Keypair, PublicKey, SystemInstruction } from '@solana/web3.js';
-import { composePayment, cpmmProgram, quoteExactPayment } from '../src/payment.mjs';
+import { composePayment, composeTokenPayment, cpmmProgram, quoteExactPayment, quoteExactTokenSwap } from '../src/payment.mjs';
 
 const key = () => Keypair.generate().publicKey;
 const order = {
@@ -69,4 +69,24 @@ test('one transaction swaps for exact USDC, pays once and unwraps unused SOL for
 
 test('expiry prevents a new signature request', () => {
   assert.throws(() => composePayment({ order: { ...order, expiresAtMs: 1 } }), /order_expired/);
+});
+
+test('a configured SPL mint is swapped atomically for the remaining order USDC', () => {
+  const paymentMint = key();
+  const tokenPool = { ...pool, mintA: paymentMint };
+  const quote = quoteExactTokenSwap(tokenPool, paymentMint, order.usdcMint, order.paymentUnits);
+  const lifetime = { blockhash: PublicKey.default.toBase58(), lastValidBlockHeight: 100 };
+  const transaction = composeTokenPayment({ order, pool: tokenPool, poolId, quote, paymentMint, lifetime });
+  transaction.serialize({ requireAllSignatures: false });
+  assert.equal(transaction.signatures.length, 1);
+  const [, swap, memo, transfer] = transaction.instructions;
+  assert.ok(swap.programId.equals(cpmmProgram));
+  assert.ok(swap.keys[4].pubkey.equals(getAssociatedTokenAddressSync(paymentMint, order.buyer)));
+  assert.equal(swap.data.readBigUInt64LE(8), quote.maximumUnits);
+  assert.equal(swap.data.readBigUInt64LE(16), order.paymentUnits);
+  assert.equal(memo.data.toString(), order.memo);
+  const payment = decodeTransferCheckedInstruction(transfer);
+  assert.equal(payment.data.amount, order.paymentUnits);
+  assert.ok(payment.keys.destination.pubkey.equals(order.destination));
+  assert.ok(transfer.keys[4].pubkey.equals(order.reference));
 });

@@ -48,11 +48,11 @@ async function loadCatalogue(apiKey, fetcher) {
   return coins;
 }
 
-export async function searchCoinGeckoCatalogue({ apiKey, query, page, includeLogos = false, fetcher = fetch }) {
+export async function searchCoinGeckoCatalogue({ apiKey, query, page, includeLogos = false, paymentAssets, fetcher = fetch }) {
   if (!apiKey || typeof query !== 'string' || query.length > 64 ||
       !Number.isInteger(page) || page < 1 || page > 6250) throw new Error('catalogue_query_invalid');
   if (fetcher !== fetch) {
-    const result = selectPage(await loadCatalogue(apiKey, fetcher), query, page);
+    const result = selectPage(await loadCatalogue(apiKey, fetcher), query, page, paymentAssets);
     return includeLogos ? withLogos(result, apiKey, fetcher, new Map()) : result;
   }
   if (!cached || cached.expiresAt <= Date.now()) {
@@ -62,16 +62,28 @@ export async function searchCoinGeckoCatalogue({ apiKey, query, page, includeLog
       if (cached === entry) entry.expiresAt = Date.now() + 5_000;
     });
   }
-  const result = selectPage(await cached.result, query, page);
+  const result = selectPage(await cached.result, query, page, paymentAssets);
   return includeLogos ? withLogos(result, apiKey, fetcher, logos) : result;
 }
 
-function selectPage(coins, query, page) {
-  const term = query.trim().toLowerCase();
-  const exactAddress = solanaAddress.test(query.trim());
-  const matches = coins.filter(coin => {
-    if (!term) return !coin.paymentMethod && browsePriority.has(coin.id);
-    if (exactAddress) return coin.solanaMint === query.trim();
+function selectPage(coins, query, page, paymentAssets) {
+  const address = query.trim();
+  const term = address.toLowerCase();
+  const exactAddress = solanaAddress.test(address);
+  const routes = paymentAssets && new Map(paymentAssets.map(asset => [asset.id, asset]));
+  const candidates = routes ? coins.flatMap(coin => {
+    if (coin.paymentMethod) {
+      return term ? [{ ...coin, decimals: coin.paymentMethod === 'sol' ? 9 : 6 }] : [];
+    }
+    const route = routes.get(coin.id);
+    return route ? [{
+      ...coin, name: route.name, symbol: route.symbol, solanaMint: route.mint,
+      paymentMethod: route.id, decimals: route.decimals,
+    }] : [];
+  }) : coins;
+  const matches = candidates.filter(coin => {
+    if (!term) return routes || !coin.paymentMethod && browsePriority.has(coin.id);
+    if (exactAddress) return coin.solanaMint === address;
     return [coin.id, coin.name, coin.symbol].some(value => value.toLowerCase().includes(term));
   });
   const start = (page - 1) * pageSize;
@@ -80,7 +92,8 @@ function selectPage(coins, query, page) {
 
 async function withLogos(page, apiKey, fetcher, cache) {
   const now = Date.now();
-  const missing = page.items.filter(coin => !coin.paymentMethod && (cache.get(coin.id)?.expiresAt ?? 0) <= now);
+  const missing = page.items.filter(coin => !['sol', 'usdc'].includes(coin.paymentMethod) &&
+    (cache.get(coin.id)?.expiresAt ?? 0) <= now);
   if (missing.length && (cache !== logos || (!loadingLogos && now >= retryLogosAt))) {
     if (cache === logos) loadingLogos = true;
     try {

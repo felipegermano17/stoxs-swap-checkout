@@ -1,3 +1,4 @@
+import { computeTokenReferenceLimit, readTokenReference } from '../src/token-reference.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { searchCoinGeckoCatalogue } from '../src/token-catalogue.mjs';
@@ -77,4 +78,43 @@ test('logos are matched by CoinGecko ID and a missing image never removes a sear
   assert.deepEqual(page.items.map(token => [token.id, token.logoUrl, token.paymentMethod]),
     [['bonk', logoUrl, null], ['lookalike', undefined, null]]);
   assert.equal((await lookup(true)).total, 2);
+});
+
+test('the payment picker intersects CoinGecko by ID and searches the bound DevNet mint', async () => {
+  const mint = 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263';
+  const lookup = query => searchCoinGeckoCatalogue({
+    apiKey: 'fixture', query, page: 1, paymentAssets: [{ id: 'tether', symbol: 'USDT', name: 'Tether', mint, decimals: 6 }],
+    fetcher: async () => Response.json([
+      { id: 'tether', symbol: 'usdt', name: 'Tether' },
+      { id: 'unrelated', symbol: 'usdt', name: 'Another token' },
+      { id: 'bonk', symbol: 'bonk', name: 'Bonk' },
+      { id: 'solana', symbol: 'sol', name: 'Solana' },
+    ]),
+  });
+  for (const query of ['', 'USDT', mint]) {
+    const result = await lookup(query);
+    assert.deepEqual(result.items.map(row => [row.paymentMethod, row.solanaMint, row.decimals]), [['tether', mint, 6]]);
+  }
+  assert.deepEqual((await lookup('BONK')).items, []);
+  assert.equal((await lookup('SOL')).items[0].paymentMethod, 'sol');
+});
+
+test('numeric CoinGecko prices yield exact integer caps for decimals and depegs', async () => {
+  assert.deepEqual(computeTokenReferenceLimit(100_000_000n, 6, 2, 0.98), {
+    referenceUnits: 49_000_000n, referenceMaximumUnits: 49_490_000n,
+  });
+  assert.equal(computeTokenReferenceLimit(1n, 9, 2e-7, 1).referenceUnits, 5_000_000_000n);
+  assert.throws(() => computeTokenReferenceLimit(100_000_000n, 6, 0, 1), /market_reference_price_invalid/);
+  const now = 1_800_000_000;
+  const lookup = updated => readTokenReference({
+    asset: { id: 'tether', decimals: 6 }, usdcUnits: 100_000_000n, apiKey: 'fixture', now: () => now * 1000,
+    fetcher: async url => {
+      assert.equal(new URL(url).searchParams.get('ids'), 'tether,usd-coin');
+      const sample = { usd: 1, usd_24h_vol: 10_000, last_updated_at: updated };
+      return Response.json({ tether: sample, 'usd-coin': sample });
+    },
+  });
+  assert.equal((await lookup(now)).referenceMaximumUnits, 101_000_000n);
+  await assert.rejects(lookup(now - 301), /market_reference_stale/);
+  await assert.rejects(lookup(now + 16), /market_reference_stale/);
 });

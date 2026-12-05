@@ -1,0 +1,114 @@
+[
+  {
+    "id": "tether",
+    "symbol": "USDT",
+    "name": "Tether",
+    "mint": "ACoTp2MdCWTnTx6HBLgMCzWMxiWogcCGBqmN6FH4QCjn",
+    "pool": "FDPNaf3obbM6E3h6vD6tBiEm4TuwFaLfVnSavM5DBGNS",
+    "decimals": 6
+  },
+  {
+    "id": "paypal-usd",
+    "symbol": "PYUSD",
+    "name": "PayPal USD",
+    "mint": "DUPBpHU1JAGsHAnCk9nn3rvV78nDf3pigpFsWQdoXkP2",
+    "pool": "Bx9howS1Qf8qVdqJKEsF2EVKPmxPkFwGUe2ekGZ5wah3",
+    "decimals": 6
+  },
+  {
+    "id": "jupiter-exchange-solana",
+    "symbol": "JUP",
+    "name": "Jupiter",
+    "mint": "3wxJB72Whu4NosNhv9btazXKggVwoqgv8Qh25sQrmJt3",
+    "pool": "6QJYuGaixi4HWMQRVtzpm3BbHYfV31RXKigqAcHso1UF",
+    "decimals": 6
+  },
+  {
+    "id": "jito-governance-token",
+    "symbol": "JTO",
+    "name": "Jito",
+    "mint": "khBfprzRsfsCXP546sGATNQq5jmcQFCGT3j46G88pdT",
+    "pool": "E8K2jT47n4T7xDc23K9hdheVbUFYDjrS27mVekaEEUj7",
+    "decimals": 6
+  },
+  {
+    "id": "raydium",
+    "symbol": "RAY",
+    "name": "Raydium",
+    "mint": "9EtsqcUzbaV6jvDQkKCdoQBTVY5smR5sPy8MLinSj9dw",
+    "pool": "A1Mt2HJu7KvvDNxjvg2Zy7b4Pusa8v8MWy8Cg8E5Nd1S",
+    "decimals": 6
+  },
+  {
+    "id": "msol",
+    "symbol": "mSOL",
+    "name": "Marinade Staked SOL",
+    "mint": "G2AHofvQPPwunt9rRQLTRYwpBN4z5k8FrnYg3VSnE1K4",
+    "pool": "CmjQg31sUH3DF8fzM2CRieGS9HaGxLdFStxybJSJyivX",
+    "decimals": 8
+  },
+  {
+    "id": "usds",
+    "symbol": "USDS",
+    "name": "USDS",
+    "mint": "GCv1GwV1zWYEqgaDzwG4CPuvn9EFEqyCxfumJbLvvEXL",
+    "pool": "5XVc5r47SHRUCGBhdgGNGEBrKfrVPkY3LBjSMuLdxmdm",
+    "decimals": 6
+  },
+  {
+    "id": "chainlink",
+    "symbol": "LINK",
+    "name": "Chainlink",
+    "mint": "EkJdMaTtYqmEFWBcKyBu6m2Db8nTGYBoGeaHqJs6Xpk5",
+    "pool": "2tUDWnAcXF3XFQJwzrkahagB8Uo77qdomEGnN5Ezxd9X",
+    "decimals": 8
+  },
+  {
+    "id": "wrapped-bitcoin",
+    "symbol": "WBTC",
+    "name": "Wrapped Bitcoin",
+    "mint": "CKPgsMSxb7AFGpXbPdyvd6Wir9Dnm94qjQzGF4e8W1c8",
+    "pool": "6aXUoJYjVLPNwK3zYpxD4KDyCAwQrQt8SdCN3HPu3rWB",
+    "decimals": 8
+  },
+  {
+    "id": "weth",
+    "symbol": "WETH",
+    "name": "Wrapped Ether",
+    "mint": "HkDuvbPwhfbscvubfhMWsgTa8CCXpjNErLVMFzYYQrC1",
+    "pool": "852T5oLM15dNXbFwzFTUiii9KFjWDffPpuPV8Q5F1gyR",
+    "decimals": 8
+  },
+  {
+    "id": "orca",
+    "symbol": "ORCA",
+    "name": "Orca",
+    "mint": "BmxVqRwfTUUjqjFeevCFUmUDPxbTX5iut3nkBASByYSq",
+    "pool": "H8KFR7xTExmcBdy8gbYbk5dSH61FR6BcJMEVFZSzCbcE",
+    "decimals": 6
+  },
+  {
+    "id": "kamino",
+    "symbol": "KMNO",
+    "name": "Kamino",
+    "mint": "FooLh4w5xC9R668P9UWXtrFQL9yDcoZTdFKM6bNbJQ8F",
+    "pool": "AUGDSxBtY7N85zD22obQX94rRxfWiBBxGvj3iNWMV12c",
+    "decimals": 6
+  },
+  {
+    "id": "pyth-network",
+    "symbol": "PYTH",
+    "name": "Pyth Network",
+    "mint": "2Eyp9iA1EueHtwGv4fnenFMg9s7jPCosxZr5tzJhNz33",
+    "pool": "HXJyQ6ngdH3MiEkm5h2eEwWNeFnMLxSdiSgeQ181Reqd",
+    "decimals": 6
+  },
+  {
+    "id": "helium",
+    "symbol": "HNT",
+    "name": "Helium",
+    "mint": "A1eVqoozbNdnM5j5H3vuFu8H3xyzzbb2bCKqqx2KTj2u",
+    "pool": "EyQJ8Bbspumips6XLV54Cyydeo4nFJctnsyZp66qCLXj",
+    "decimals": 8
+  }
+]
