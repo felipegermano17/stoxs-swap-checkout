@@ -11,11 +11,9 @@ Pay for a STOXS purchase with SOL through the existing checkout. CoinGecko power
 3. Enter the purchase amount in USDC. The SOL payment view shows the CoinGecko equivalent and the most the swap can debit. Review the DevNet network and sign with a DevNet wallet.
 4. Solana settles the swap and exact USDC transfer in one transaction. STOXS credits the purchase after observing the finalized payment.
 
-![The CoinGecko token selector on the live STOXS Test checkout](docs/token-picker-demo.png)
-
 ## CoinGecko catalogue and price check
 
-The server fetches [Coins List](https://docs.coingecko.com/reference/coins-list) with `include_platform=true`, caches the result in memory for five minutes, and serves pages of 24. The canonical CoinGecko IDs `solana` and `usd-coin` identify the payment routes. Ticker collisions and arbitrary addresses cannot enable payments.
+The server fetches [Coins List](https://docs.coingecko.com/reference/coins-list) with `include_platform=true`, caches the result in memory for five minutes, and serves pages of 24. The canonical CoinGecko IDs `solana` and `usd-coin` identify the payment routes. Ticker collisions and arbitrary addresses cannot enable payments. Catalogue logos use the [Coins List with Market Data](https://docs.coingecko.com/reference/coins-markets) endpoint, matched by CoinGecko ID. SOL and USDC use bundled artwork. The picker displays the token symbol as a fallback.
 
 [Pool by Address](https://docs.coingecko.com/reference/pool-address) provides the reference price in USDC per SOL. The module verifies the known Solana Mainnet pool and the two mint addresses, then requires at least USD 10,000 in liquidity and positive 24-hour volume. A missing or invalid quote closes the SOL route. Only the server reads the API key. [Data by Coingecko API](https://www.coingecko.com/en/api).
 

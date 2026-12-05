@@ -48,3 +48,27 @@ test('the complete active catalogue is paged, searchable and binds payment by pr
     fetcher: async () => Response.json([{ invalid: true }]),
   }), /catalogue_invalid/);
 });
+
+test('logos are matched by CoinGecko ID and a missing image never removes a search result', async () => {
+  const items = [
+    { id: 'bonk', symbol: 'bonk', name: 'Bonk' },
+    { id: 'lookalike', symbol: 'bonk', name: 'Unrelated token' },
+  ];
+  const logoUrl = 'https://coin-images.coingecko.com/coins/images/28600/small/bonk.jpg?1696527587';
+  const lookup = failed => searchCoinGeckoCatalogue({ apiKey: 'fixture', query: 'bonk', page: 1, includeLogos: true,
+    fetcher: async url => {
+      const endpoint = new URL(url);
+      if (endpoint.pathname.endsWith('/list')) return Response.json(items);
+      assert.deepEqual(new Set(endpoint.searchParams.get('ids').split(',')), new Set(['bonk', 'lookalike']));
+      if (failed) return new Response(null, { status: 429 });
+      return Response.json([
+        { id: 'bonk', image: logoUrl },
+        { id: 'lookalike', image: 'https://elsewhere.example/coins/images/28600/small/bonk.jpg' },
+      ]);
+    },
+  });
+  const page = await lookup(false);
+  assert.deepEqual(page.items.map(token => [token.id, token.logoUrl, token.paymentMethod]),
+    [['bonk', logoUrl, null], ['lookalike', undefined, null]]);
+  assert.equal((await lookup(true)).total, 2);
+});
