@@ -31,7 +31,11 @@ Keep `.env` local and never commit an API key. To inspect the configured Raydium
 
 ## Token picker
 
-![STOXS checkout token picker showing available payment assets](docs/token-picker-demo.png)
+Frames from the submitted DevNet demo.
+
+![Current checkout token picker with CoinGecko attribution](docs/token-picker-devnet.jpg)
+
+![ORCA payment quote with the CoinGecko reference and swap limit on Solana DevNet](docs/orca-quote-devnet.jpg)
 
 ## Buyer journey
 
@@ -63,7 +67,7 @@ The builder checks the DevNet genesis hash, Raydium program, the pool mints, the
 
 For SPL inputs, the builder takes tokens from the buyer's associated token account and delivers the exact USDC output and payment in the same transaction. The builder partially signs the temporary account for SOL, simulates the transaction and returns it through Solana Pay. The buyer signs and submits it. The cap covers swap input and the pool fee included in the quote. Network fees and rent for a newly created USDC token account are separate. The flow uses test assets.
 
-## Recorded DevNet transactions
+## Earlier DevNet transaction receipts
 
 A QA buyer searched the CoinGecko catalogue on the Test checkout, chose SOL and signed the swap. The finalized transaction paid 100 test USDC into the order. STOXS credited 95 STOXS, which remained visible after reloading the purchase page. [Swap and payment](https://explorer.solana.com/tx/R5y6Uj28mLUd12b7W61Ywu3vvu58E7RfLQkLjVK7zL8FUXxULibwv79GNuSvXbDnMhcEKyHYXLtknXSvJpXhDvQ?cluster=devnet) · [STOXS credit](https://explorer.solana.com/tx/wSjc19ZoackarnKCk5gF69JNnNgz5eZNS7opj4XeaZ9KXattEqYtTjCg3JJWbeExYYb8SqYLxA1AbkhHVjAtuNr?cluster=devnet).
 
